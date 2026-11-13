@@ -1,19 +1,26 @@
 import { OpenAI } from 'openai'
 
 let openai = null
+let model = null
 
 export function initOpenAI() {
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey || apiKey === 'your_openai_api_key') {
-    console.warn('[llm] OPENAI_API_KEY not configured - LLM calls will fail until set')
-    return
-  }
-  openai = new OpenAI({ apiKey })
-  console.log('[llm] OpenAI client initialized')
+  const baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434/v1'
+  model = process.env.OLLAMA_MODEL || 'qwen2.5:7b-instruct'
+
+  // Ollama is a local, self-hosted LLM server — no API key required.
+  openai = new OpenAI({
+    apiKey: 'ollama', // Ollama does not validate this
+    baseURL: baseUrl,
+  })
+  console.log(`[llm] Ollama client initialized (baseUrl=${baseUrl}, model=${model})`)
 }
 
 export function isOpenAIReady() {
   return !!openai
+}
+
+export function getModel() {
+  return model
 }
 
 /**
@@ -21,7 +28,7 @@ export function isOpenAIReady() {
  * Returns { title, topic, keyConcepts, suggestedRecreation, scenes: [{ id, title, narration, durationSec }] }
  */
 export async function generateScript({ transcript, videoTitle, projectName }) {
-  if (!openai) throw new Error('OpenAI not configured')
+  if (!openai) throw new Error('Ollama not configured — run `ollama serve` and `ollama pull qwen2.5:7b-instruct`')
 
   const systemPrompt = `You are an instructional designer and learning-video scriptwriter.
 Given a YouTube transcript, rewrite it into an original, engaging educational video script for a learning-video recreation.
@@ -48,7 +55,7 @@ Transcript:
 ${transcript}`
 
   const completion = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
+    model,
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
@@ -66,7 +73,7 @@ ${transcript}`
  * Returns { scenes: [{ id, title, narration, visualSuggestion, durationSec }] }
  */
 export async function generateStoryboard({ script }) {
-  if (!openai) throw new Error('OpenAI not configured')
+  if (!openai) throw new Error('Ollama not configured')
 
   const systemPrompt = `You are a storyboard artist for educational videos.
 Given a learning-video script with scenes, create a storyboard: for each scene, suggest a concrete visual that illustrates the narration.
@@ -91,7 +98,7 @@ Be specific and practical about what visual would appear on screen for each scen
 ${JSON.stringify(script, null, 2)}`
 
   const completion = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
+    model,
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },

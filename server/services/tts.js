@@ -1,46 +1,39 @@
-import { ElevenLabsClient } from 'elevenlabs'
+import { EdgeTTS } from '@andresaya/edge-tts'
 
-let elevenlabs = null
+let tts = null
+let voice = null
 
 export function initTTS() {
-  const apiKey = process.env.ELEVENLABS_API_KEY
-  if (!apiKey || apiKey === 'your_elevenlabs_api_key') {
-    console.warn('[tts] ELEVENLABS_API_KEY not configured - TTS will fail until set')
-    return
-  }
   try {
-    elevenlabs = new ElevenLabsClient({ apiKey })
-    console.log('[tts] ElevenLabs client initialized')
+    voice = process.env.TTS_VOICE || 'en-US-AnaNeural'
+    tts = new EdgeTTS()
+    console.log(`[tts] Edge TTS initialized (provider=edge-tts, voice=${voice})`)
   } catch (e) {
-    console.warn('[tts] Failed to initialize ElevenLabs:', e.message)
+    console.warn('[tts] Failed to initialize Edge TTS:', e.message)
   }
 }
 
 export function isTTSReady() {
-  return !!elevenlabs
+  return !!tts
+}
+
+export function getTTSProvider() {
+  return 'edge-tts'
 }
 
 /**
- * Generate TTS audio for a text string.
+ * Generate TTS audio for a text string using Microsoft Edge TTS (free, no API key).
  * Returns { audioBuffer: Buffer, contentType: string }
  */
-export async function generateTTS({ text, voiceId, modelId = 'eleven_multilingual_v2' }) {
-  if (!elevenlabs) throw new Error('ElevenLabs not configured')
+export async function generateTTS({ text, voiceId, modelId = null }) {
+  if (!tts) throw new Error('Edge TTS not configured')
 
-  const voice = voiceId || process.env.ELEVENLABS_VOICE_ID || '21m00TcmwTlvZDkR7cJD'
+  const selectedVoice = voiceId || voice || process.env.TTS_VOICE || 'en-US-AnaNeural'
 
-  const audioStream = await elevenlabs.textToSpeech.convert(voice, {
-    text,
-    model_id: modelId,
-    output_format: 'mp3_44100_128',
+  const result = await tts.generate(text, selectedVoice, {
+    outputFormat: 'audio-24khz-48kbitrate-mono-mp3',
   })
 
-  // Collect stream into a buffer
-  const chunks = []
-  for await (const chunk of audioStream) {
-    chunks.push(chunk)
-  }
-  const audioBuffer = Buffer.concat(chunks)
-
+  const audioBuffer = Buffer.from(result.audio)
   return { audioBuffer, contentType: 'audio/mpeg' }
 }

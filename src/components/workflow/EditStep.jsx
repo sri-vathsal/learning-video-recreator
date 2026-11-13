@@ -180,7 +180,7 @@ export default function EditStep({ onContinueToExport }) {
             <div className="w-full bg-zinc-200 rounded-full h-2">
               <div
                 className={`bg-zinc-900 h-2 rounded-full transition-all duration-300`}
-                style={{ width: `${Math.min(progress, 100)}%` }}
+                style={{ width: status === 'completed' ? '100%' : status === 'failed' ? '0%' : '30%' }}
               />
             </div>
           </div>
