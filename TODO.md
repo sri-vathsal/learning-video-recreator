@@ -1,14 +1,15 @@
 - [x] Set up backend (Express server, routes, services) - Phase 2 backend
 - [x] Test transcript endpoint with real YouTube video
-- [ ] Add API client library to frontend (`src/lib/api.js`)
-- [ ] Add Zustand store for workflow state (`src/store/useProjectStore.js`)
-- [ ] Create ScriptStep component (`src/components/workflow/ScriptStep.jsx`)
-- [ ] Wire Script step into ProjectWorkspace (replace placeholder)
-- [ ] Connect frontend to backend `/api/transcript` + `/api/script`
-- [ ] Create StoryboardStep component + `/api/storyboard` integration
-- [ ] Create VisualsStep component + visual asset selection
-- [ ] Create VoiceStep component + `/api/voice` TTS integration
-- [ ] Create EditStep component + ffmpeg assembly
-- [ ] Create ExportStep component + export/download
-- [ ] Test full pipeline end-to-end
-- [ ] Commit all changes to git
+- [x] Add API client library to frontend (`src/lib/api.js`)
+- [x] Add Zustand store for workflow state (`src/store/useProjectStore.js`)
+- [x] Create ScriptStep component (`src/components/workflow/ScriptStep.jsx`)
+- [x] Wire Script step into ProjectWorkspace (replace placeholder)
+- [x] Connect frontend to backend `/api/transcript` + `/api/script` (wired in ScriptStep)
+- [x] Create StoryboardStep component + `/api/storyboard` integration
+- [x] Create VisualsStep component + visual asset selection
+- [x] Create VoiceStep component + `/api/voice` TTS integration
+- [x] Create EditStep component + `/api/edit` ffmpeg job queue
+- [x] Create ExportStep component + export/download
+- [x] Wire all steps into App.jsx + Dashboard.jsx + ProjectWorkspace
+- [ ] Test full pipeline end-to-end (frontend + backend)
+- [ ] Create GitHub repo and push

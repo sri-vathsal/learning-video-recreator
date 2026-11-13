@@ -2,15 +2,12 @@ import { ArrowLeft } from 'lucide-react'
 import Button from '../common/Button'
 import Card from '../common/Card'
 import WorkflowSteps from './WorkflowSteps'
-
-const STEP_PLACEHOLDERS = {
-  script: 'Script generation will be connected in the next development phase.',
-  storyboard: 'Storyboard generation will be connected in a later phase.',
-  visuals: 'Visual asset collection will be connected in a later phase.',
-  voice: 'Voice generation will be connected in a later phase.',
-  edit: 'Video assembly will be connected in a later phase.',
-  export: 'Export options will be connected in a later phase.',
-}
+import ScriptStep from './ScriptStep'
+import StoryboardStep from './StoryboardStep'
+import VisualsStep from './VisualsStep'
+import VoiceStep from './VoiceStep'
+import EditStep from './EditStep'
+import ExportStep from './ExportStep'
 
 export default function ProjectWorkspace({
   projectName,
@@ -20,6 +17,11 @@ export default function ProjectWorkspace({
   completedSteps,
   onSelectStep,
   onContinueToScript,
+  onContinueToStoryboard,
+  onContinueToVisuals,
+  onContinueToVoice,
+  onContinueToEdit,
+  onContinueToExport,
   onBack,
 }) {
   return (
@@ -78,13 +80,25 @@ export default function ProjectWorkspace({
             </div>
           </Card>
         </div>
+      ) : currentStep === 'script' ? (
+        <ScriptStep onContinueToStoryboard={onContinueToStoryboard} />
+      ) : currentStep === 'storyboard' ? (
+        <StoryboardStep onContinueToVisuals={onContinueToVisuals} />
+      ) : currentStep === 'visuals' ? (
+        <VisualsStep onContinueToVoice={onContinueToVoice} />
+      ) : currentStep === 'voice' ? (
+        <VoiceStep onContinueToEdit={onContinueToEdit} />
+      ) : currentStep === 'edit' ? (
+        <EditStep onContinueToExport={onContinueToExport} />
+      ) : currentStep === 'export' ? (
+        <ExportStep onBack={onBack} />
       ) : (
         <Card className="px-5 py-12 text-center">
           <p className="text-sm font-medium text-zinc-900">
             {currentStep.charAt(0).toUpperCase() + currentStep.slice(1)}
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500">
-            {STEP_PLACEHOLDERS[currentStep]}
+            Select a workflow step to continue.
           </p>
         </Card>
       )}

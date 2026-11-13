@@ -17,6 +17,11 @@ export default function Dashboard({
   onCreateProject,
   onSelectStep,
   onContinueToScript,
+  onContinueToStoryboard,
+  onContinueToVisuals,
+  onContinueToVoice,
+  onContinueToEdit,
+  onContinueToExport,
   onLeaveWorkspace,
   showWorkspace,
 }) {
@@ -30,6 +35,11 @@ export default function Dashboard({
         completedSteps={completedSteps}
         onSelectStep={onSelectStep}
         onContinueToScript={onContinueToScript}
+        onContinueToStoryboard={onContinueToStoryboard}
+        onContinueToVisuals={onContinueToVisuals}
+        onContinueToVoice={onContinueToVoice}
+        onContinueToEdit={onContinueToEdit}
+        onContinueToExport={onContinueToExport}
         onBack={onLeaveWorkspace}
       />
     )

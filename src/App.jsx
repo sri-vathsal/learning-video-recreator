@@ -69,6 +69,41 @@ function App() {
     setCurrentStep('script')
   }
 
+  function handleContinueToStoryboard() {
+    setCompletedSteps((steps) =>
+      steps.includes('script') ? steps : [...steps, 'script'],
+    )
+    setCurrentStep('storyboard')
+  }
+
+  function handleContinueToVisuals() {
+    setCompletedSteps((steps) =>
+      steps.includes('storyboard') ? steps : [...steps, 'storyboard'],
+    )
+    setCurrentStep('visuals')
+  }
+
+  function handleContinueToVoice() {
+    setCompletedSteps((steps) =>
+      steps.includes('visuals') ? steps : [...steps, 'visuals'],
+    )
+    setCurrentStep('voice')
+  }
+
+  function handleContinueToEdit() {
+    setCompletedSteps((steps) =>
+      steps.includes('voice') ? steps : [...steps, 'voice'],
+    )
+    setCurrentStep('edit')
+  }
+
+  function handleContinueToExport() {
+    setCompletedSteps((steps) =>
+      steps.includes('edit') ? steps : [...steps, 'edit'],
+    )
+    setCurrentStep('export')
+  }
+
   function handleSelectStep(stepId) {
     if (stepId === currentStep || completedSteps.includes(stepId)) {
       setCurrentStep(stepId)
@@ -101,6 +136,11 @@ function App() {
             onCreateProject={handleCreateProject}
             onSelectStep={handleSelectStep}
             onContinueToScript={handleContinueToScript}
+            onContinueToStoryboard={handleContinueToStoryboard}
+            onContinueToVisuals={handleContinueToVisuals}
+            onContinueToVoice={handleContinueToVoice}
+            onContinueToEdit={handleContinueToEdit}
+            onContinueToExport={handleContinueToExport}
             onLeaveWorkspace={() => setShowWorkspace(false)}
             showWorkspace={showWorkspace}
           />

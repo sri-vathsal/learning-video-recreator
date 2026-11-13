@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 
 export const useProjectStore = create(
   persist(
-    (set, get) => ({
+    (set) => ({
       // Project identity
       projectId: null,
       projectName: null,
