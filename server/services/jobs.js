@@ -4,7 +4,7 @@ let videoQueue = null
 let videoWorker = null
 
 export function initJobs(redisUrl, onProcessJob) {
-  if (!redisUrl || redisUrl === 'redis://localhost:6379') {
+  if (!redisUrl) {
     console.warn('[jobs] REDIS_URL not configured - job queue disabled')
     return
   }

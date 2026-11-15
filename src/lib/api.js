@@ -52,12 +52,12 @@ export async function generateStoryboard({ script }) {
 }
 
 /**
- * Generate TTS audio for text. Returns an ArrayBuffer (MP3).
+ * Generate TTS audio for text. Returns an ArrayBuffer (MP3) or { storageKey, contentType }.
  */
-export async function generateTTS({ text, voiceId }) {
+export async function generateTTS({ text, voiceId, projectId, sceneId }) {
   return request('/voice', {
     method: 'POST',
-    body: JSON.stringify({ text, voiceId }),
+    body: JSON.stringify({ text, voiceId, projectId, sceneId }),
   })
 }
 

@@ -1,9 +1,18 @@
 import { useState, useEffect } from 'react'
-import { Play, Loader2, ArrowRight, Film } from 'lucide-react'
+import { Play, Loader2, ArrowRight, Film, AlertTriangle } from 'lucide-react'
 import Button from '../common/Button'
 import Card from '../common/Card'
 import { queueEditJob, checkExportStatus } from '../../lib/api'
 import { useProjectStore } from '../../store/useProjectStore'
+
+// Extract storage key from /storage/... URL
+function extractStorageKey(url) {
+  if (!url) return null
+  const prefix = '/storage/'
+  const idx = url.indexOf(prefix)
+  if (idx === -1) return null
+  return url.slice(idx + prefix.length)
+}
 
 export default function EditStep({ onContinueToExport }) {
   const { storyboard, voiceovers, projectName, setEditState, setLoading, setError } =
@@ -42,23 +51,44 @@ export default function EditStep({ onContinueToExport }) {
       return
     }
 
+    // Check which scenes have audio
+    const scenesWithAudio = scenes.filter((scene, i) => {
+      const sceneId = scene.id || i
+      const audioUrl = voiceovers[sceneId]
+      return audioUrl && extractStorageKey(audioUrl)
+    })
+
+    if (scenesWithAudio.length === 0) {
+      setError('No scenes have voiceover audio generated. Please generate voiceovers first.')
+      return
+    }
+
+    if (scenesWithAudio.length < scenes.length) {
+      console.warn('[edit] Some scenes missing audio, proceeding with available scenes')
+    }
+
     setIsQueuing(true)
     setLoading(true)
     setError(null)
 
     try {
-      const sceneInputs = scenes.map((scene, i) => ({
-        id: scene.id || `scene-${i}`,
-        visualPath: `placeholder-visual-${i}.mp4`,
-        audioPath: voiceovers[scene.id || i] || null,
-        narration: scene.narration,
-        durationSec: scene.durationSec,
-      }))
+      const sceneInputs = scenes.map((scene, i) => {
+        const sceneId = scene.id || i
+        const audioUrl = voiceovers[sceneId]
+        const audioKey = extractStorageKey(audioUrl)
+        return {
+          id: sceneId,
+          visualPath: `placeholder-visual-${i}.mp4`, // TODO: replace with actual visual assets
+          audioPath: audioKey,
+          narration: scene.narration,
+          durationSec: scene.durationSec,
+        }
+      })
 
       const data = await queueEditJob({
         projectId: projectName || 'default-project',
         scenes: sceneInputs,
-        outputPath: `exports/${projectName || 'project'}_final.mp4`,
+        outputPath: `exports/${(projectName || 'project').replace(/\s+/g, '_')}_final.mp4`,
       })
 
       setJobId(data.jobId)

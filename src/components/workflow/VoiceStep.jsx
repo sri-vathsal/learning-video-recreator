@@ -6,7 +6,7 @@ import { generateTTS } from '../../lib/api'
 import { useProjectStore } from '../../store/useProjectStore'
 
 export default function VoiceStep({ onContinueToEdit }) {
-  const { storyboard, voiceovers, setVoiceover, setLoading, setError } =
+  const { storyboard, voiceovers, setVoiceover, setLoading, setError, projectName } =
     useProjectStore()
 
   const scenes = (storyboard?.scenes || []).map((scene) => ({
@@ -22,10 +22,19 @@ export default function VoiceStep({ onContinueToEdit }) {
     setIsGenerating(true)
     setLoading(true)
     try {
-      const audioBuffer = await generateTTS({ text: narration })
-      const url = URL.createObjectURL(
-        new Blob([audioBuffer], { type: 'audio/mpeg' })
-      )
+      const result = await generateTTS({
+        text: narration,
+        projectId: projectName || 'default-project',
+        sceneId: String(sceneId)
+      })
+      let url
+      if (result.storageKey) {
+        // Audio saved to storage, fetch via /storage/ endpoint
+        url = `/storage/${result.storageKey}`
+      } else {
+        // Legacy: audio buffer returned directly
+        url = URL.createObjectURL(new Blob([result], { type: 'audio/mpeg' }))
+      }
       setAudioUrls((prev) => ({ ...prev, [sceneId]: url }))
       setVoiceover(sceneId, url)
     } catch (err) {

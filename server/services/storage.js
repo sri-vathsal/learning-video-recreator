@@ -1,89 +1,56 @@
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { promises as fs } from 'fs'
+import path from 'path'
 import { v4 as uuidv4 } from 'uuid'
 
-let s3Client = null
-let bucketName = null
-let publicUrl = null
+const STORAGE_ROOT = path.resolve(process.env.STORAGE_ROOT || './storage')
+let initialized = false
 
 export function initStorage() {
-  const endpoint = process.env.S3_ENDPOINT
-  const region = process.env.S3_REGION || 'auto'
-  const accessKeyId = process.env.S3_ACCESS_KEY_ID
-  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY
-  bucketName = process.env.S3_BUCKET
-  publicUrl = process.env.S3_PUBLIC_URL
-
-  if (!endpoint || !accessKeyId || !secretAccessKey || !bucketName) {
-    console.warn('[storage] S3/R2 not fully configured - storage operations will fail until env vars are set')
-    return
-  }
-
-  s3Client = new S3Client({
-    endpoint,
-    region,
-    credentials: {
-      accessKeyId,
-      secretAccessKey,
-    },
-    // R2 is S3-compatible; force path-style addressing
-    forcePathStyle: !!endpoint.includes('r2.cloudflarestorage.com'),
-  })
-
-  console.log('[storage] S3/R2 initialized', { bucket: bucketName })
+  // Create storage directory
+  fs.mkdir(STORAGE_ROOT, { recursive: true }).catch(() => {})
+  initialized = true
+  console.log('[storage] Local filesystem initialized', { root: STORAGE_ROOT })
 }
 
 export function isStorageReady() {
-  return !!s3Client
+  return initialized
 }
 
 /**
- * Upload a file buffer to storage. Returns the object key.
+ * Save a file buffer to local storage. Returns the object key.
  */
 export async function uploadFile({ buffer, key, contentType }) {
-  if (!s3Client) throw new Error('Storage not initialized')
+  if (!initialized) throw new Error('Storage not initialized')
 
-  await s3Client.send(
-    new PutObjectCommand({
-      Bucket: bucketName,
-      Key: key,
-      Body: buffer,
-      ContentType: contentType,
-    })
-  )
+  const filePath = path.join(STORAGE_ROOT, key)
+  await fs.mkdir(path.dirname(filePath), { recursive: true })
+  await fs.writeFile(filePath, buffer)
 
   return key
 }
 
 /**
- * Get a signed URL for downloading/viewing an object (expires in 1 hour by default).
- */
-export async function getSignedDownloadUrl({ key, expiresIn = 3600 }) {
-  if (!s3Client) throw new Error('Storage not initialized')
-
-  const command = new GetObjectCommand({ Bucket: bucketName, Key: key })
-  return getSignedUrl(s3Client, command, { expiresIn })
-}
-
-/**
- * Get a public URL if configured, otherwise a signed download URL.
+ * Get a local file URL (served via Express static or direct path).
  */
 export async function getFileUrl({ key }) {
-  if (publicUrl) {
-    return `${publicUrl}/${key}`
-  }
-  return getSignedDownloadUrl({ key })
+  return `/storage/${key}`
 }
 
 /**
- * Delete an object from storage.
+ * Get the local file path for reading/streaming.
+ */
+export async function getFilePath({ key }) {
+  return path.join(STORAGE_ROOT, key)
+}
+
+/**
+ * Delete a file from local storage.
  */
 export async function deleteFile({ key }) {
-  if (!s3Client) throw new Error('Storage not initialized')
+  if (!initialized) throw new Error('Storage not initialized')
 
-  await s3Client.send(
-    new DeleteObjectCommand({ Bucket: bucketName, Key: key })
-  )
+  const filePath = path.join(STORAGE_ROOT, key)
+  await fs.unlink(filePath).catch(() => {})
 }
 
 /**
@@ -95,4 +62,4 @@ export function projectKey({ projectId, type, filename }) {
   return `projects/${projectId}/${type}/${id}_${safeName}`
 }
 
-export { bucketName, publicUrl }
+export { STORAGE_ROOT as bucketName }

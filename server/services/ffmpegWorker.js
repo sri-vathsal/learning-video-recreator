@@ -37,11 +37,15 @@ export async function checkFFmpeg() {
  * outputPath: where to write final MP4
  */
 export async function assembleVideo({ scenes, outputPath }) {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     if (!scenes || scenes.length === 0) {
       reject(new Error('No scenes to assemble'))
       return
     }
+
+    // Ensure output directory exists
+    const outputDir = path.dirname(outputPath)
+    await fs.mkdir(outputDir, { recursive: true })
 
     const inputs = []
     const filterParts = []

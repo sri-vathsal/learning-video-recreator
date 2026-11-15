@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local storage & exports (generated at runtime)
+server/.env
+server/exports/
+server/storage/
