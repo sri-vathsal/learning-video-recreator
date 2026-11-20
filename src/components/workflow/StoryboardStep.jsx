@@ -81,8 +81,16 @@ export default function StoryboardStep({ onContinueToVisuals }) {
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-zinc-900 mb-4" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-zinc-900">Generating storyboard…</h2>
               <p className="mt-1 text-sm text-zinc-500">
-                Creating scene-by-scene visual plan from your script.
+                Creating scene-by-scene visual plan from your script with local AI (Ollama).
               </p>
+              <p className="mt-2 text-xs text-zinc-400">
+                This takes ~60–90 seconds on CPU. Please wait…
+              </p>
+              <div className="mt-4 w-full max-w-xs mx-auto">
+                <div className="w-full bg-zinc-200 rounded-full h-2">
+                  <div className="bg-zinc-900 h-2 rounded-full animate-pulse" style={{ width: '100%' }} />
+                </div>
+              </div>
             </Card>
           )}
 

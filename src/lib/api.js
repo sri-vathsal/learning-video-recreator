@@ -1,24 +1,42 @@
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001/api'
 
-async function request(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-    ...options,
-  })
+// Default timeout: 2 minutes for most requests, 3 minutes for Ollama LLM calls
+const DEFAULT_TIMEOUT = 120000
+const LLM_TIMEOUT = 180000
 
-  if (!res.ok) {
-    const errorText = await res.text().catch(() => '')
-    throw new Error(errorText || `Request failed: ${res.status}`)
-  }
+async function request(path, options = {}, timeout = DEFAULT_TIMEOUT) {
+  const controller = new AbortController()
+  const id = setTimeout(() => controller.abort(), timeout)
 
-  const contentType = res.headers.get('content-type') || ''
-  if (contentType.includes('application/json')) {
-    return res.json()
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      signal: controller.signal,
+      ...options,
+    })
+
+    clearTimeout(id)
+
+    if (!res.ok) {
+      const errorText = await res.text().catch(() => '')
+      throw new Error(errorText || `Request failed: ${res.status}`)
+    }
+
+    const contentType = res.headers.get('content-type') || ''
+    if (contentType.includes('application/json')) {
+      return res.json()
+    }
+    return res.arrayBuffer()
+  } catch (err) {
+    clearTimeout(id)
+    if (err.name === 'AbortError') {
+      throw new Error(`Request timed out after ${timeout / 1000}s. The local AI (Ollama) may be slow or unavailable.`)
+    }
+    throw err
   }
-  return res.arrayBuffer()
 }
 
 /**
@@ -38,7 +56,7 @@ export async function generateScript({ transcript, videoTitle, projectName }) {
   return request('/script', {
     method: 'POST',
     body: JSON.stringify({ transcript, videoTitle, projectName }),
-  })
+  }, LLM_TIMEOUT)
 }
 
 /**
@@ -48,7 +66,7 @@ export async function generateStoryboard({ script }) {
   return request('/storyboard', {
     method: 'POST',
     body: JSON.stringify({ script }),
-  })
+  }, LLM_TIMEOUT)
 }
 
 /**
